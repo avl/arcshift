@@ -137,6 +137,13 @@ theorem append_mono :
 If `k < k'`, the CAS that linked node `k+1` happens-before the CAS that linked
 node `k'+1`.
 
+### `rcu` is an atomic read-modify-write
+
+[`Rcu.lean`](Rcu.lean) extends this model to `rcu`. It proves that the value an `rcu` call
+replaces is exactly the value its closure was given, and that concurrent increments with
+`rcu(|x| x + 1)` are never lost. See [`RCU.md`](RCU.md) for the statements and the extra
+assumptions.
+
 ### The axioms are consistent
 
 ```lean
@@ -201,8 +208,10 @@ The full inspection, with line references, is in [`CORRESPONDENCE.md`](CORRESPON
 
 ### Not covered
 
-* The reclamation algorithm itself (reference counts, the janitor's freeing logic).
-* `shared_get`, `rcu`, `ArcShiftWeak` and `ArcShiftCell`.
+* The reclamation algorithm itself (reference counts, the janitor's freeing logic). That is
+  the subject of the separate proof in [`../reclamation`](../reclamation/README.md).
+* `shared_get`, `ArcShiftWeak` and `ArcShiftCell`. `rcu` is covered by `Rcu.lean`, apart from
+  the reference it returns (see [`RCU.md`](RCU.md)).
 * Termination and lock-freedom of the loops.
 
 ## Checking the proof
@@ -236,6 +245,8 @@ If the algorithm in `lib.rs` changes, go through the checklist in
 | File | Contents |
 |---|---|
 | `Visibility.lean` | The model, the theorems and their proofs, and the example execution |
+| `Rcu.lean` | The `rcu` theorems, built on the model in `Visibility.lean`, with their own example execution |
+| `RCU.md` | Plain-language explanation of `Rcu.lean` and its extra assumptions |
 | `CORRESPONDENCE.md` | How the model corresponds to the Rust code, and how to re-check it |
 | `inventory.py` | Lists every access to `next`/`prev` in `lib.rs`, as a starting point for re-checking |
 | `lakefile.toml`, `lean-toolchain` | Lake project configuration and pinned Lean version |

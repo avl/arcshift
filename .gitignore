@@ -7,3 +7,5 @@ resume.sh
 # Lean build output (lean/*/)
 .lake/
 
+*.olean
+*.ilean

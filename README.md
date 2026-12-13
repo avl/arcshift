@@ -194,10 +194,15 @@ that checks every step of a proof mechanically:
  * [Updates become visible in order](https://github.com/avl/arcshift/blob/master/lean/visibility/README.md) -
    if update B happens after update A, any `get` that starts after B has returned sees B's value
    (or a newer one), never A's.
+ * [`rcu` is an atomic read-modify-write](https://github.com/avl/arcshift/blob/master/lean/visibility/RCU.md) -
+   the value an `rcu` call replaces is the value its closure was given, so concurrent increments are never lost.
+ * [No `ArcShift` ever points at freed memory](https://github.com/avl/arcshift/blob/master/lean/reclamation/README.md) -
+   however threads interleave `get`, `reload`, `update`, `clone` and drops, no thread touches a node after it
+   has been freed. This proof assumes sequentially consistent memory, and does not yet cover `ArcShiftWeak`.
 
-The proofs are about a model of the algorithm, built from the standard C11 memory-model rules and
-a small set of facts about individual instructions in `lib.rs`. Each linked page lists exactly what is
-assumed and what is proved. The proofs are not run in CI.
+The proofs are about models of the algorithm, not the Rust source itself. Each linked page lists exactly what is
+assumed and what is proved. [`lean/README.md`](https://github.com/avl/arcshift/blob/master/lean/README.md)
+explains how the proofs fit together, and which kinds of bug they do not cover. The proofs are not run in CI.
 
 ## Custom validation features
 Enabling the non-default feature 'validate' causes ArcShift to insert canaries in memory,

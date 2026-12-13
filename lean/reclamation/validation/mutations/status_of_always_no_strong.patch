@@ -1,0 +1,5 @@
+--- a/Reclamation/Model.lean
++++ b/Reclamation/Model.lean
+@@ -251 +251 @@
+-def statusOf (seen : Bool) : Status := if seen then .found else .noStrong
++def statusOf (seen : Bool) : Status := .noStrong
