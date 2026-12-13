@@ -72,8 +72,10 @@ holding the clone.
 ### Modelling decisions
 
 * **Sequential consistency.** Steps happen one at a time, and every thread sees every earlier
-  step. Most of ArcShift's atomics are `SeqCst`, but about 30 are `Relaxed`, so this is an
-  approximation. The proof says nothing about weak-memory effects.
+  step. Most of ArcShift's atomics are `SeqCst`, but 30 are `Relaxed`. The Lean proof says
+  nothing about weak-memory effects. A written argument, not machine-checked, shows that every
+  `Relaxed` operation can be treated as `SeqCst` (see
+  [`../README.md`](../README.md#from-sequential-consistency-to-c11-the-relaxed-operations)).
 * **Node ids.** Nodes are numbered in chain order. A node gets its number when `do_update`
   publishes it. Before that only the updating thread can see it, so numbering it earlier would
   not change anything.
@@ -95,7 +97,7 @@ holding the clone.
 * Memory leaks. The theorem says nothing is freed too early, not that everything is
   eventually freed.
 * Termination and lock-freedom of the loops.
-* Weak-memory behaviour (see above).
+* Weak-memory behaviour, except through the written argument mentioned above.
 
 ## How the proof works
 
