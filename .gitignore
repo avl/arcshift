@@ -4,4 +4,6 @@ mutants.out
 Cargo.lock
 mutants.out.old
 resume.sh
+# Lean build output (lean/*/)
+.lake/
 

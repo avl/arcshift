@@ -3023,7 +3023,9 @@ impl<T> ArcShift<T> {
     /// will be called once for every attempt, until an attempt is successful. This means that
     /// the final updated value will have always been calculated from the previous set value.
     ///
-    /// Returns a reference to the newly-set value.
+    /// Returns a reference to the current value of this instance after the update. This is
+    /// usually the newly-set value, but if other threads are updating the arcshift chain
+    /// concurrently, it may be an even newer value set by another thread.
     pub fn rcu(&mut self, mut update: impl FnMut(&T) -> T) -> &T {
         self.rcu_maybe(|x| Some(update(x)));
         (*self).shared_non_reloading_get()
@@ -3548,7 +3550,7 @@ impl<T: ?Sized> ArcShift<T> {
             // self.item is always a valid pointer
             let item = unsafe { &*ptr };
             let next = item.next.load(Ordering::Relaxed);
-            if next.is_null() {
+            if undecorate(next).is_null() {
                 return;
             }
             Self::advance_strong_helper2::<SizedMetadata>(&mut self.item, true);
@@ -3558,7 +3560,7 @@ impl<T: ?Sized> ArcShift<T> {
             // self.item is always a valid pointer
             let item = unsafe { &*ptr };
             let next = item.next.load(Ordering::Relaxed);
-            if next.is_null() {
+            if undecorate(next).is_null() {
                 return;
             }
             Self::advance_strong_helper2::<UnsizedMetadata<T>>(&mut self.item, true);

@@ -1,0 +1,5 @@
+name = "reclamation"
+defaultTargets = ["Reclamation"]
+
+[[lean_lib]]
+name = "Reclamation"

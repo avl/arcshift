@@ -187,6 +187,18 @@ ArcShift is verified using several tools:
 [Cargo mutants](https://mutants.rs/) is also used to ensure test coverage, but not run in CI because of
 time complexity.
 
+## Formal proof
+Some properties of ArcShift's algorithm are also proved in [Lean 4](https://lean-lang.org/), a proof assistant
+that checks every step of a proof mechanically:
+
+ * [Updates become visible in order](https://github.com/avl/arcshift/blob/master/lean/visibility/README.md) -
+   if update B happens after update A, any `get` that starts after B has returned sees B's value
+   (or a newer one), never A's.
+
+The proofs are about a model of the algorithm, built from the standard C11 memory-model rules and
+a small set of facts about individual instructions in `lib.rs`. Each linked page lists exactly what is
+assumed and what is proved. The proofs are not run in CI.
+
 ## Custom validation features
 Enabling the non-default feature 'validate' causes ArcShift to insert canaries in memory,
 enabling best-effort detection of wild pointers or threading issues.

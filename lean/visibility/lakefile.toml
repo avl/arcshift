@@ -1,0 +1,8 @@
+name = "visibility"
+defaultTargets = ["Visibility", "Rcu"]
+
+[[lean_lib]]
+name = "Visibility"
+
+[[lean_lib]]
+name = "Rcu"
